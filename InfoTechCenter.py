@@ -22,19 +22,18 @@ def create_welcome_screen():
         root,
         text="",
         font=("Helvetica", 14),
-        fg="#00ff88",
+        fg="#00aaff",                    # ← blue
         bg="#0a0a0a"
     )
     datetime_label.pack(pady=(20, 5))
 
     def update_datetime():
         now = datetime.now()
-        # Example format: Thursday, December 03  •  01:57 PM
         formatted = now.strftime("%A, %B %d  •  %I:%M %p")
         datetime_label.config(text=formatted)
-        root.after(1000, update_datetime)  # update every second
+        root.after(1000, update_datetime)
 
-    update_datetime()  # start the clock
+    update_datetime()
 
     # ---------- Title ----------
     title = tk.Label(
@@ -70,7 +69,7 @@ def create_welcome_screen():
         relief="flat",
         highlightthickness=2,
         highlightbackground="#333333",
-        highlightcolor="#00ff88"
+        highlightcolor="#00aaff"         # ← blue
     )
     name_entry.pack(pady=12)
     name_entry.focus()
@@ -119,9 +118,9 @@ def create_welcome_screen():
         input_frame,
         text="Continue",
         font=("Helvetica", 14, "bold"),
-        bg="#00ff88",
+        bg="#00aaff",                    # ← blue
         fg="#000000",
-        activebackground="#00cc6a",
+        activebackground="#0088cc",      # ← darker blue
         activeforeground="#000000",
         relief="flat",
         padx=30,
