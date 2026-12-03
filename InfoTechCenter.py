@@ -96,9 +96,9 @@ def create_welcome_screen():
             seatbelt_label.config(text="Seatbelt: OFF", fg="#ff4444")
             seatbelt_btn.config(text="Buckle Seatbelt")
         else:
-            # Turn ON
+            # Turn ON → Green
             seatbelt_status.set(True)
-            seatbelt_label.config(text="Seatbelt: ON", fg="#00aaff")
+            seatbelt_label.config(text="Seatbelt: ON", fg="#00ff88")  # ← green
             seatbelt_btn.config(text="Unbuckle")
 
     seatbelt_btn = tk.Button(
