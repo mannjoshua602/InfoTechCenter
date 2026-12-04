@@ -1,7 +1,6 @@
 
 import tkinter as tk
 from datetime import datetime
-import random
 
 def create_welcome_screen():
     root = tk.Tk()
@@ -19,13 +18,13 @@ def create_welcome_screen():
     else:
         time_greeting = "Good Evening"
 
-    # ---------- Main Frames ----------
+    # ---------- Frames ----------
     diagnostic_frame = tk.Frame(root, bg="#0a0a0a")
     name_frame = tk.Frame(root, bg="#0a0a0a")
 
-    # ---------- Diagnostic Screen ----------
     diagnostic_frame.pack(fill="both", expand=True)
 
+    # ---------- Diagnostic Title ----------
     tk.Label(
         diagnostic_frame,
         text="VEHICLE SYSTEM CHECK",
@@ -42,18 +41,16 @@ def create_welcome_screen():
         bg="#0a0a0a"
     ).pack(pady=5)
 
-    # Simulated sensor readings.
-    # Replace these with real sensor readings when hardware
-    # is connected. These values are NOT actual vehicle checks.
-    sensors = {
-        "Engine Temperature": "Normal",
-        "Oil Pressure": "Normal",
-        "Battery Voltage": "Normal",
-        "Tire Pressure": "Normal",
-        "Brake System": "Normal",
-        "Coolant Level": "Normal",
-        "Seatbelt Sensor": "Normal"
-    }
+    # ---------- Sensors ----------
+    sensors = [
+        "Engine Temperature",
+        "Oil Pressure",
+        "Battery Voltage",
+        "Tire Pressure",
+        "Brake System",
+        "Coolant Level",
+        "Seatbelt Sensor"
+    ]
 
     sensor_labels = {}
 
@@ -79,7 +76,7 @@ def create_welcome_screen():
 
         status = tk.Label(
             row,
-            text="WAITING...",
+            text="CHECKING...",
             font=("Helvetica", 12, "bold"),
             fg="#ffaa00",
             bg="#0a0a0a",
@@ -105,32 +102,27 @@ def create_welcome_screen():
         outline=""
     )
 
-    continue_btn = tk.Button(
+    # ---------- Diagnostic Status ----------
+    diagnostic_status = tk.Label(
         diagnostic_frame,
-        text="Continue",
-        font=("Helvetica", 13, "bold"),
-        bg="#00aaff",
-        fg="black",
-        relief="flat",
-        padx=30,
-        pady=7,
-        state="disabled",
-        command=lambda: show_name_screen()
+        text="Initializing diagnostics...",
+        font=("Helvetica", 12),
+        fg="#aaaaaa",
+        bg="#0a0a0a"
     )
-    continue_btn.pack(pady=8)
+    diagnostic_status.pack(pady=5)
 
     # ---------- Run Sensor Checks ----------
-    sensor_names = list(sensors.keys())
     current_sensor = 0
 
     def check_sensor():
         nonlocal current_sensor
 
-        if current_sensor < len(sensor_names):
-            sensor = sensor_names[current_sensor]
+        if current_sensor < len(sensors):
+            sensor = sensors[current_sensor]
 
-            # Simulated sensor result
-            # All checks pass in this demonstration.
+            # DEMONSTRATION ONLY:
+            # These are simulated results, not real sensor readings.
             result = "PASS"
 
             sensor_labels[sensor].config(
@@ -143,28 +135,27 @@ def create_welcome_screen():
             progress.coords(
                 progress_bar,
                 0, 0,
-                400 * current_sensor / len(sensor_names),
+                400 * current_sensor / len(sensors),
                 12
             )
 
             root.after(600, check_sensor)
 
         else:
-            tk.Label(
-                diagnostic_frame,
-                text="ALL SYSTEMS CHECKED",
-                font=("Helvetica", 13, "bold"),
-                fg="#00ff88",
-                bg="#0a0a0a"
-            ).pack(pady=3)
+            diagnostic_status.config(
+                text="DIAGNOSTICS COMPLETE",
+                fg="#00ff88"
+            )
 
-            continue_btn.config(state="normal")
+            # Automatically move to name screen
+            root.after(2000, show_name_screen)
 
     # ---------- Driver Name Screen ----------
     def show_name_screen():
         diagnostic_frame.pack_forget()
         name_frame.pack(fill="both", expand=True)
 
+    # ---------- Welcome Screen ----------
     tk.Label(
         name_frame,
         text="Welcome Aboard",
@@ -173,13 +164,14 @@ def create_welcome_screen():
         bg="#0a0a0a"
     ).pack(pady=(35, 15))
 
-    tk.Label(
+    name_label = tk.Label(
         name_frame,
         text="Driver name:",
         font=("Helvetica", 15),
         fg="#cccccc",
         bg="#0a0a0a"
-    ).pack()
+    )
+    name_label.pack()
 
     name_entry = tk.Entry(
         name_frame,
@@ -230,7 +222,7 @@ def create_welcome_screen():
 
     update_datetime()
 
-    # ---------- Welcome Animation ----------
+    # ---------- Typing Animation ----------
     def type_text(label, full_text, index=0):
         if index <= len(full_text):
             label.config(text=full_text[:index])
@@ -249,7 +241,7 @@ def create_welcome_screen():
             name = "Driver"
 
         name_entry.pack_forget()
-        name_frame.winfo_children()[1].pack_forget()
+        name_label.pack_forget()
 
         main_message = f"{time_greeting},\n{name}!"
 
@@ -259,6 +251,7 @@ def create_welcome_screen():
             text="Vehicle systems checked • Have a safe journey"
         )
 
+    # ---------- Start Button ----------
     tk.Button(
         name_frame,
         text="Start",
@@ -273,7 +266,7 @@ def create_welcome_screen():
 
     name_entry.bind("<Return>", start_welcome)
 
-    # Begin diagnostics
+    # ---------- Start Diagnostics ----------
     root.after(1000, check_sensor)
 
     root.mainloop()
