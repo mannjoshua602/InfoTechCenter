@@ -38,8 +38,8 @@ def create_welcome_screen():
     # ---------- Title ----------
     title = tk.Label(
         root,
-        text="Welcome to the vehicle",
-        font=("Helvetica", 18),
+        text="Welcome Aboard",
+        font=("Helvetica", 30),
         fg="#888888",
         bg="#0a0a0a"
     )
@@ -99,7 +99,7 @@ def create_welcome_screen():
             # Turn ON → Green
             seatbelt_status.set(True)
             seatbelt_label.config(text="Seatbelt: ON", fg="#00ff88")  # ← green
-            seatbelt_btn.config(text="Unbuckle")
+            seatbelt_btn.config(text="Unbuckle Seatbelt")
 
     seatbelt_btn = tk.Button(
         seatbelt_frame,
