@@ -49,7 +49,7 @@ def create_welcome_screen():
         "Tire Pressure",
         "Brake System",
         "Coolant Level",
-        "Seatbelt Sensor"
+        
     ]
 
     sensor_labels = {}
@@ -123,7 +123,7 @@ def create_welcome_screen():
 
             # DEMONSTRATION ONLY:
             # These are simulated results, not real sensor readings.
-            result = "PASS"
+            result = "Complete"
 
             sensor_labels[sensor].config(
                 text=result,
@@ -216,7 +216,7 @@ def create_welcome_screen():
     def update_datetime():
         now = datetime.now()
         datetime_label.config(
-            text=now.strftime("%A, %B %d  •  %I:%M %p")
+            text=now.strftime("%A, %B %d  •  %I:%M:%S %p")
         )
         root.after(1000, update_datetime)
 
