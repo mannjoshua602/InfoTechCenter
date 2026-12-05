@@ -1,186 +1,340 @@
+
 import tkinter as tk
 from datetime import datetime
 
+
 def create_welcome_screen():
+
     root = tk.Tk()
     root.title("Car Welcome Screen")
     root.geometry("800x480")
     root.configure(bg="#0a0a0a")
     root.resizable(False, False)
 
-    # ---------- Time-based greeting ----------
-    hour = datetime.now().hour
-    if 5 <= hour < 12:
-        time_greeting = "Good Morning"
-    elif 12 <= hour < 18:
-        time_greeting = "Good Afternoon"
-    else:
-        time_greeting = "Good Evening"
+    # ---------- Time Greeting ----------
+    def get_greeting():
+        hour = datetime.now().hour
 
-    # ---------- Top bar: Date & Time ----------
-    datetime_label = tk.Label(
-        root,
-        text="",
-        font=("Helvetica", 14),
+        if 5 <= hour < 12:
+            return "Good Morning"
+        elif 12 <= hour < 18:
+            return "Good Afternoon"
+        else:
+            return "Good Evening"
+
+    # ---------- Frames ----------
+    diagnostic_frame = tk.Frame(root, bg="#0a0a0a")
+    welcome_frame = tk.Frame(root, bg="#0a0a0a")
+
+    diagnostic_frame.pack(fill="both", expand=True)
+
+    # ==================================================
+    #                 SENSOR DIAGNOSTICS
+    # ==================================================
+
+    tk.Label(
+        diagnostic_frame,
+        text="VEHICLE SYSTEM CHECK",
+        font=("Helvetica", 26, "bold"),
         fg="#00aaff",
         bg="#0a0a0a"
-    )
-    datetime_label.pack(pady=(15, 5))
+    ).pack(pady=(20, 5))
 
-    def update_datetime():
-        now = datetime.now()
-        formatted = now.strftime("%A, %B %d  •  %I:%M %p")
-        datetime_label.config(text=formatted)
-        root.after(1000, update_datetime)
+    tk.Label(
+        diagnostic_frame,
+        text="Checking vehicle systems...",
+        font=("Helvetica", 13),
+        fg="#aaaaaa",
+        bg="#0a0a0a"
+    ).pack(pady=5)
 
-    update_datetime()
+    # Simulated sensor list
+    sensors = [
+        "Engine Temperature",
+        "Oil Pressure",
+        "Battery Voltage",
+        "Tire Pressure",
+        "Brake System",
+        "Coolant Level",
+        
+    ]
 
-    # ---------- Title ----------
-    title = tk.Label(
-        root,
-        text="Welcome to the vehicle",
-        font=("Helvetica", 18),
-        fg="#888888",
+    sensor_labels = {}
+
+    sensor_container = tk.Frame(
+        diagnostic_frame,
         bg="#0a0a0a"
     )
-    title.pack(pady=(10, 8))
+    sensor_container.pack(pady=10)
 
-    # ---------- Name input section ----------
-    input_frame = tk.Frame(root, bg="#0a0a0a")
-    input_frame.pack(pady=8)
+    # Create sensor rows
+    for sensor in sensors:
 
-    name_label = tk.Label(
-        input_frame,
-        text="Driver name:",
-        font=("Helvetica", 15),
-        fg="#cccccc",
-        bg="#0a0a0a"
+        row = tk.Frame(
+            sensor_container,
+            bg="#0a0a0a"
+        )
+        row.pack(fill="x", pady=3)
+
+        tk.Label(
+            row,
+            text=sensor,
+            font=("Helvetica", 13),
+            fg="white",
+            bg="#0a0a0a",
+            width=25,
+            anchor="w"
+        ).pack(side="left")
+
+        status = tk.Label(
+            row,
+            text="CHECKING...",
+            font=("Helvetica", 12, "bold"),
+            fg="#ffaa00",
+            bg="#0a0a0a",
+            width=15
+        )
+        status.pack(side="right")
+
+        sensor_labels[sensor] = status
+
+    # ---------- Progress Bar ----------
+    progress = tk.Canvas(
+        diagnostic_frame,
+        width=400,
+        height=12,
+        bg="#222222",
+        highlightthickness=0
     )
-    name_label.pack()
+    progress.pack(pady=12)
 
-    name_entry = tk.Entry(
-        input_frame,
-        font=("Helvetica", 18),
-        width=16,
-        justify="center",
-        bg="#1a1a1a",
-        fg="white",
-        insertbackground="white",
-        relief="flat",
-        highlightthickness=2,
-        highlightbackground="#333333",
-        highlightcolor="#00aaff"
+    progress_bar = progress.create_rectangle(
+        0, 0, 0, 12,
+        fill="#00aaff",
+        outline=""
     )
-    name_entry.pack(pady=8)
-    name_entry.focus()
 
-    # ---------- Seatbelt Section ----------
-    seatbelt_frame = tk.Frame(root, bg="#0a0a0a")
-    seatbelt_frame.pack(pady=12)
-
-    seatbelt_status = tk.BooleanVar(value=False)  # starts as OFF
-
-    seatbelt_label = tk.Label(
-        seatbelt_frame,
-        text="Seatbelt: OFF",
-        font=("Helvetica", 16, "bold"),
-        fg="#ff4444",                # red when off
-        bg="#0a0a0a"
-    )
-    seatbelt_label.pack(pady=(0, 8))
-
-    def toggle_seatbelt():
-        if seatbelt_status.get():
-            # Turn OFF
-            seatbelt_status.set(False)
-            seatbelt_label.config(text="Seatbelt: OFF", fg="#ff4444")
-            seatbelt_btn.config(text="Buckle Seatbelt")
-        else:
-            # Turn ON → Green
-            seatbelt_status.set(True)
-            seatbelt_label.config(text="Seatbelt: ON", fg="#00ff88")  # ← green
-            seatbelt_btn.config(text="Unbuckle")
-
-    seatbelt_btn = tk.Button(
-        seatbelt_frame,
-        text="Buckle Seatbelt",
+    diagnostic_status = tk.Label(
+        diagnostic_frame,
+        text="Initializing diagnostics...",
         font=("Helvetica", 12),
-        bg="#1a1a1a",
-        fg="white",
-        activebackground="#333333",
-        activeforeground="white",
-        relief="flat",
-        padx=18,
-        pady=6,
-        command=toggle_seatbelt
-    )
-    seatbelt_btn.pack()
-
-    # ---------- Welcome text (animated) ----------
-    welcome_label = tk.Label(
-        root,
-        text="",
-        font=("Helvetica", 32, "bold"),
-        fg="#ffffff",
-        bg="#0a0a0a",
-        justify="center"
-    )
-    welcome_label.pack(expand=True)
-
-    sub_label = tk.Label(
-        root,
-        text="",
-        font=("Helvetica", 15),
         fg="#aaaaaa",
         bg="#0a0a0a"
     )
-    sub_label.pack(pady=(0, 20))
+    diagnostic_status.pack(pady=5)
 
-    # ---------- Typing animation ----------
-    def type_text(label, full_text, index=0, delay=60):
-        if index <= len(full_text):
-            label.config(text=full_text[:index])
-            root.after(delay, type_text, label, full_text, index + 1, delay)
+    # ---------- Run Sensor Checks ----------
+    current_sensor = 0
 
-    def start_welcome(event=None):
-        name = name_entry.get().strip()
-        if not name:
-            name = "Driver"
+    def check_sensor():
 
-        # Check seatbelt
-        if not seatbelt_status.get():
-            sub_label.config(text="Please buckle your seatbelt first!", fg="#ff4444")
-            return
+        nonlocal current_sensor
 
-        # Everything is good → hide inputs and show welcome
-        input_frame.pack_forget()
-        seatbelt_frame.pack_forget()
+        if current_sensor < len(sensors):
 
-        main_message = f"{time_greeting},\n{name}!"
-        secondary = "Seatbelt secured • Have a safe journey"
+            sensor = sensors[current_sensor]
 
-        type_text(welcome_label, main_message, delay=70)
-        root.after(len(main_message) * 70 + 400, lambda: sub_label.config(text=secondary, fg="#aaaaaa"))
+            # Simulated result only.
+            # Not connected to actual vehicle hardware.
+            result = "Complete"
 
-    # ---------- Continue button ----------
-    continue_btn = tk.Button(
-        input_frame,
-        text="Continue",
-        font=("Helvetica", 13, "bold"),
-        bg="#00aaff",
-        fg="#000000",
-        activebackground="#0088cc",
-        activeforeground="#000000",
-        relief="flat",
-        padx=26,
-        pady=7,
-        command=start_welcome
-    )
-    continue_btn.pack(pady=10)
+            sensor_labels[sensor].config(
+                text=result,
+                fg="#00ff88"
+            )
 
-    name_entry.bind("<Return>", start_welcome)
+            current_sensor += 1
+
+            progress.coords(
+                progress_bar,
+                0,
+                0,
+                400 * current_sensor / len(sensors),
+                12
+            )
+
+            root.after(600, check_sensor)
+
+        else:
+
+            diagnostic_status.config(
+                text="DIAGNOSTICS COMPLETE",
+                fg="#00ff88"
+            )
+
+            # Automatically switch screens
+            root.after(2000, show_welcome_screen)
+
+    # ==================================================
+    #                    WELCOME SCREEN
+    # ==================================================
+
+    def show_welcome_screen():
+
+        diagnostic_frame.pack_forget()
+        welcome_frame.pack(fill="both", expand=True)
+
+        greeting = get_greeting()
+
+        # ---------- Date and Time ----------
+        datetime_label = tk.Label(
+            welcome_frame,
+            text="",
+            font=("Helvetica", 14),
+            fg="#00aaff",
+            bg="#0a0a0a"
+        )
+        datetime_label.pack(pady=(15, 5))
+
+        def update_datetime():
+
+            now = datetime.now()
+
+            datetime_label.config(
+                text=now.strftime(
+                    "%A, %B %d  •  %I:%M:%S %p"
+                )
+            )
+
+            root.after(1000, update_datetime)
+
+        update_datetime()
+
+        # ---------- Title ----------
+        title = tk.Label(
+            welcome_frame,
+            text="Welcome Aboard",
+            font=("Helvetica", 30),
+            fg="#888888",
+            bg="#0a0a0a"
+        )
+        title.pack(pady=(10, 8))
+
+        # ---------- Welcome Message ----------
+        welcome_label = tk.Label(
+            welcome_frame,
+            text="",
+            font=("Helvetica", 32, "bold"),
+            fg="#ffffff",
+            bg="#0a0a0a",
+            justify="center"
+        )
+        welcome_label.pack(expand=True)
+
+        sub_label = tk.Label(
+            welcome_frame,
+            text="",
+            font=("Helvetica", 15),
+            fg="#aaaaaa",
+            bg="#0a0a0a"
+        )
+        sub_label.pack(pady=(0, 10))
+
+        # ---------- Seatbelt Section ----------
+        seatbelt_frame = tk.Frame(
+            welcome_frame,
+            bg="#0a0a0a"
+        )
+        seatbelt_frame.pack(pady=10)
+
+        seatbelt_status = tk.BooleanVar(value=False)
+
+        seatbelt_label = tk.Label(
+            seatbelt_frame,
+            text="Seatbelt: OFF",
+            font=("Helvetica", 16, "bold"),
+            fg="#ff4444",
+            bg="#0a0a0a"
+        )
+        seatbelt_label.pack(pady=(0, 8))
+
+        # ---------- Seatbelt Button ----------
+        def toggle_seatbelt():
+
+            if seatbelt_status.get():
+
+                seatbelt_status.set(False)
+
+                seatbelt_label.config(
+                    text="Seatbelt: OFF",
+                    fg="#ff4444"
+                )
+
+                seatbelt_btn.config(
+                    text="Buckle Seatbelt"
+                )
+
+                sub_label.config(
+                    text="Please Bluckle Your Seatbelt\n It Is Not Safe To Drive Without It"
+                )
+
+            else:
+
+                seatbelt_status.set(True)
+
+                seatbelt_label.config(
+                    text="Seatbelt: ON",
+                    fg="#00ff88"
+                )
+
+                seatbelt_btn.config(
+                    text="Unbuckle Seatbelt"
+                )
+
+                sub_label.config(
+                    text="Seatbelt confirmed\nHave a safe journey"
+                )
+
+        seatbelt_btn = tk.Button(
+            seatbelt_frame,
+            text="Buckle Seatbelt",
+            font=("Helvetica", 12),
+            bg="#1a1a1a",
+            fg="white",
+            activebackground="#333333",
+            activeforeground="white",
+            relief="flat",
+            padx=18,
+            pady=6,
+            command=toggle_seatbelt
+        )
+        seatbelt_btn.pack()
+
+        # ---------- Typing Animation ----------
+        def type_text(label, full_text, index=0, delay=60):
+
+            if index <= len(full_text):
+
+                label.config(
+                    text=full_text[:index]
+                )
+
+                root.after(
+                    delay,
+                    type_text,
+                    label,
+                    full_text,
+                    index + 1,
+                    delay
+                )
+
+        main_message = f"{greeting},\nDriver!"
+
+        type_text(
+            welcome_label,
+            main_message,
+            delay=70
+        )
+
+        sub_label.config(
+            text="Please Bluckle Your Seatbelt\n It Is Not Safe To Drive Without It"
+        )
+
+    # ---------- Start Diagnostics ----------
+    root.after(1000, check_sensor)
 
     root.mainloop()
+
 
 if __name__ == "__main__":
     create_welcome_screen()
