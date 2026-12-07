@@ -50,13 +50,51 @@ def get_json(url, params):
         return json.loads(response.read().decode())
 
 
-def fetch_weather(city):
-    """Look up a city, then return (place_name, weather_dict)."""
-    geo = get_json(GEOCODE_URL, {"name": city, "count": 1})
-    if "results" not in geo:
-        raise ValueError(f"Could not find a city called '{city}'.")
+US_STATES = {
+    "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California",
+    "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "FL": "Florida", "GA": "Georgia",
+    "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa",
+    "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana", "ME": "Maine", "MD": "Maryland",
+    "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota", "MS": "Mississippi",
+    "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire",
+    "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina",
+    "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania",
+    "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee",
+    "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington",
+    "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
+}
 
-    place = geo["results"][0]
+
+def fetch_weather(query):
+    """Look up a city (optionally 'City, State'), then return (place_name, weather_dict)."""
+    parts = [part.strip() for part in query.split(",")]
+    if len(parts) == 1:
+        # No comma: check whether the input ends with a state, e.g. "richland mi"
+        words = parts[0].split()
+        full_names = {name.lower(): abbr for abbr, name in US_STATES.items()}
+        if len(words) > 1 and words[-1].upper() in US_STATES:
+            parts = [" ".join(words[:-1]), words[-1]]
+        elif len(words) > 2 and " ".join(words[-2:]).lower() in full_names:
+            parts = [" ".join(words[:-2]), " ".join(words[-2:])]
+        elif len(words) > 1 and words[-1].lower() in full_names:
+            parts = [" ".join(words[:-1]), words[-1]]
+    city = parts[0]
+    region = parts[1] if len(parts) > 1 else ""
+    region = US_STATES.get(region.upper(), region).lower()  # "CT" -> "connecticut"
+
+    # Ask for several matches so towns with common names (like Orange) can be told apart
+    geo = get_json(GEOCODE_URL, {"name": city, "count": 20})
+    results = geo.get("results", [])
+
+    if region:
+        results = [
+            r for r in results
+            if region in (r.get("admin1", "") + " " + r.get("country", "")).lower()
+        ]
+    if not results:
+        raise ValueError(f"Could not find '{query}'. Try the format 'City, State' (e.g. Orange, CT).")
+
+    place = results[0]
     weather = get_json(FORECAST_URL, {
         "latitude": place["latitude"],
         "longitude": place["longitude"],
@@ -64,7 +102,7 @@ def fetch_weather(city):
         "wind_speed_unit": "mph",
     })["current"]
 
-    name = f"{place['name']}, {place.get('country', '')}"
+    name = ", ".join(x for x in (place["name"], place.get("admin1"), place.get("country_code")) if x)
     return name, weather
 
 
@@ -88,7 +126,7 @@ class WeatherApp(tk.Tk):
         tk.Button(top, text="Search", command=self.show_weather).pack(side=tk.LEFT)
 
         # --- Result labels ---
-        self.place_label = tk.Label(self, text="Enter a city above", font=("Helvetica", 16, "bold"),
+        self.place_label = tk.Label(self, text="Enter City, State", font=("Helvetica", 16, "bold"),
                                     bg="#1e3a5f", fg="white")
         self.place_label.pack(pady=10)
 
