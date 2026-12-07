@@ -1,4 +1,3 @@
-
 import tkinter as tk
 import math
 
@@ -19,7 +18,7 @@ def create_fuel_screen():
     ).pack(pady=15)
 
     fuel_level = 75
-    miles_remaining = 285
+    miles_remaining = 327
 
     # Gauge canvas
     gauge = tk.Canvas(
@@ -48,13 +47,13 @@ def create_fuel_screen():
         width=22
     )
 
-    # Fuel level arc
+    # Fuel level arc (blue fill from Empty up to current level)
     gauge.create_arc(
         center_x - radius,
         center_y - radius,
         center_x + radius,
         center_y + radius,
-        start=180,
+        start=45,
         extent=180 * fuel_level / 100,
         style="arc",
         outline="#00aaff",
@@ -65,8 +64,8 @@ def create_fuel_screen():
     for i in range(0, 11):
         angle = math.radians(180 - (i * 18))
 
-        x1 = center_x + 155 * math.cos(angle)
-        y1 = center_y - 155 * math.sin(angle)
+        x1 = center_x + 150 * math.cos(angle)
+        y1 = center_y - 150 * math.sin(angle)
 
         x2 = center_x + 170 * math.cos(angle)
         y2 = center_y - 170 * math.sin(angle)
@@ -105,32 +104,6 @@ def create_fuel_screen():
         text="FUEL LEVEL",
         fill="#888888",
         font=("Helvetica", 11)
-    )
-
-    # Needle
-    needle_angle = math.radians(180 - (fuel_level * 1.8))
-
-    needle_length = 135
-
-    needle_x = center_x + needle_length * math.cos(needle_angle)
-    needle_y = center_y - needle_length * math.sin(needle_angle)
-
-    gauge.create_line(
-        center_x, center_y,
-        needle_x, needle_y,
-        fill="#ffffff",
-        width=4,
-        arrow=tk.LAST
-    )
-
-    # Needle center
-    gauge.create_oval(
-        center_x - 8,
-        center_y - 8,
-        center_x + 8,
-        center_y + 8,
-        fill="#00aaff",
-        outline=""
     )
 
     # Miles remaining
