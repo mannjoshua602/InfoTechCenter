@@ -265,7 +265,7 @@ def create_welcome_screen():
                 )
 
                 sub_label.config(
-                    text="Please Bluckle Your Seatbelt\n It Is Not Safe To Drive Without It"
+                    text="Please Buckle Your Seatbelt\nIt Is Not Safe To Drive Without One"
                 )
 
             else:
@@ -282,7 +282,7 @@ def create_welcome_screen():
                 )
 
                 sub_label.config(
-                    text="Seatbelt confirmed\nHave a safe journey"
+                    text="Seatbelt Confirmed\nHave A Safe Journey"
                 )
 
         seatbelt_btn = tk.Button(
@@ -327,7 +327,7 @@ def create_welcome_screen():
         )
 
         sub_label.config(
-            text="Please Bluckle Your Seatbelt\n It Is Not Safe To Drive Without It"
+            text="Please Buckle Your Seatbelt\nIt Is Not Safe To Drive Without One"
         )
 
     # ---------- Start Diagnostics ----------
