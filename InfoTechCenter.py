@@ -1,3 +1,4 @@
+
 import tkinter as tk
 import math
 
@@ -47,7 +48,7 @@ def create_fuel_screen():
         width=22
     )
 
-    # Fuel level arc (blue fill from Empty up to current level)
+    # Blue fuel level arc
     gauge.create_arc(
         center_x - radius,
         center_y - radius,
@@ -72,7 +73,7 @@ def create_fuel_screen():
 
         gauge.create_line(
             x1, y1, x2, y2,
-            fill="white",
+            fill="#ff3333" if i < 3 else "white",
             width=2
         )
 
@@ -106,10 +107,20 @@ def create_fuel_screen():
         font=("Helvetica", 11)
     )
 
+    
+
+    tk.Label(
+        root,
+        text="24.5 MPG",
+        font=("Helvetica", 18, "bold"),
+        fg="#00aaff",
+        bg="#0a0a0a"
+    ).pack(pady=2)
+
     # Miles remaining
     tk.Label(
         root,
-        text=f"{miles_remaining} Miles Remaining",
+        text=f"{miles_remaining} Miles To Empty",
         font=("Helvetica", 20, "bold"),
         fg="white",
         bg="#0a0a0a"
