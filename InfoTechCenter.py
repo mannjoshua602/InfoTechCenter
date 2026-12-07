@@ -61,6 +61,7 @@ def fetch_weather(city):
         "latitude": place["latitude"],
         "longitude": place["longitude"],
         "current": "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
+        "wind_speed_unit": "mph",
     })["current"]
 
     name = f"{place['name']}, {place.get('country', '')}"
@@ -71,7 +72,7 @@ class WeatherApp(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Weather")
-        self.geometry("800x480")
+        self.geometry("360x320")
         self.resizable(False, False)
         self.configure(bg="#1e3a5f")
 
@@ -122,8 +123,9 @@ class WeatherApp(tk.Tk):
         self.temp_label.config(text=f"{fahrenheit:.1f}°F")
         self.desc_label.config(text=WEATHER_CODES.get(w["weather_code"], "Unknown conditions"))
         self.details_label.config(
-            text=f"{celsius:.1f}°C   |   Humidity: {w['relative_humidity_2m']}%   |   Wind: {w['wind_speed_10m']} km/h"
+            text=f"{celsius:.1f}°C   |   Humidity: {w['relative_humidity_2m']}%   |   Wind: {w['wind_speed_10m']} mph"
         )
+
 
 if __name__ == "__main__":
     WeatherApp().mainloop()
